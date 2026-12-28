@@ -1,0 +1,4 @@
+<div class="acts">
+  <form method="post" action="{% url 'leave-decide' item.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="from" value="{{ back }}"><button class="small" aria-label="Approve leave for {{ item.employee.name }}">Approve</button></form>
+  <form method="post" action="{% url 'leave-decide' item.pk 'reject' %}">{% csrf_token %}<input type="hidden" name="from" value="{{ back }}"><button class="plain small" aria-label="Reject leave for {{ item.employee.name }}">Reject</button></form>
+</div>

@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} | Hajri</title>
+  <link rel="preload" href="{% static 'hr/fonts/gabarito-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'hr/style.css' %}">
+</head>
+<body id="top">
+  {% if user.company %}
+  <header class="bar">
+    <a class="brand" href="{% url 'home' %}">{{ user.company.name|default:"Hajri" }}</a>
+    <nav aria-label="Main">
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'home' %}" {% if page == "home" %}aria-current="page"{% endif %}>Today</a>
+      {% if user.is_hr %}<a href="{% url 'employees' %}" {% if "employee" in page %}aria-current="page"{% endif %}>Employees</a>{% endif %}
+      <a href="{% url 'attendance' %}" {% if page == "attendance" %}aria-current="page"{% endif %}>Attendance</a>
+      <a href="{% url 'leave' %}" {% if page == "leave" %}aria-current="page"{% endif %}>Leave</a>
+      <a href="{% url 'payslips' %}" {% if page == "payslips" %}aria-current="page"{% endif %}>Payslips</a>
+      {% if user.is_company_admin %}<a href="{% url 'fields' %}" {% if page == "fields" %}aria-current="page"{% endif %}>Settings</a>{% endif %}
+      {% endwith %}
+    </nav>
+    <form class="out" method="post" action="{% url 'logout' %}">{% csrf_token %}<span><a href="{% url 'password' %}" title="Change password">{{ user.employee.name|default:user.username }}</a>, {{ user.get_role_display }}</span><button class="plain small">Sign out</button></form>
+  </header>
+  {% endif %}
+  <main>
+    {% for message in messages %}<p class="note {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

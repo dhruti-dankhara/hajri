@@ -1,0 +1,57 @@
+{% extends "hr/base.html" %}
+{% load people %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <p>{{ today|date:"l, j F" }}</p>
+    <h1>{% if user.is_hr %}{{ in_now }} of {{ total }} {{ total|pluralize:"is,are" }} in{% elif record.check_out %}Done for today{% elif record %}You are in{% elif on_leave %}You are on leave today{% else %}You are not in yet{% endif %}</h1>
+    {% if record %}<p>You came in at {{ record.check_in|date:"H:i" }}{% if record.date != today %} on {{ record.date|date:"j F" }}{% endif %}{% if record.check_out %} and left at {{ record.check_out|date:"H:i" }}, {{ record.hours }}{% endif %}.</p>{% endif %}
+  </div>
+  <div class="acts">{% if can_check_in %}<form method="post" action="{% url 'punch' 'in' %}">{% csrf_token %}<button>Check in</button></form>
+  {% endif %}{% if can_check_out %}<form method="post" action="{% url 'punch' 'out' %}">{% csrf_token %}<button>Check out</button></form>{% endif %}</div>
+</div>
+
+{% if rows %}
+<section class="sheet">
+  <div class="scroll"><table class="register">
+    <caption>{{ today|date:"F Y" }}</caption>
+    <thead><tr><th scope="col"><span class="hide">Name</span></th>
+      {% for box in rows.0.1 %}<th scope="col" class="day {% if box.today %}today{% elif box.near %}near{% endif %}">{% if box.today %}<b title="Today">{{ box.day.day }}</b>{% else %}{{ box.day.day }}{% endif %}</th>{% endfor %}
+    </tr></thead>
+    <tbody>{% for employee, boxes in rows %}<tr>
+      <th scope="row"><span class="who">{{ employee|avatar }}{{ employee.name }}</span></th>
+      {% for box in boxes %}<td class="day {% if box.today %}today{% elif box.near %}near{% endif %}"><span class="{{ box.kind }}" title="{{ box.day|date:'j F' }}{% if box.label %}: {{ box.label }}{% endif %}">{{ box.text }}</span></td>{% endfor %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="key"><span><i class="in">P</i> Present</span><span><i class="away">L</i> Leave</span><span><i class="ask">?</i> Leave to decide</span><span><i class="none"></i> Not checked in</span><span><i class="sun"></i> Sunday</span></p>
+</section>
+{% endif %}
+
+<div class="split {% if user.is_hr %}three{% endif %}">
+  {% if user.is_hr %}
+  <section class="block">
+    {% for item in waiting %}
+    <div class="request">
+      <div><h2>{{ item.employee.name }} wants {{ item.days }} day{{ item.days|pluralize }} off</h2>
+        <p>{{ item.start|date:"j F" }}{% if item.days > 1 %} to {{ item.end|date:"j F" }}{% endif %}, {{ item.get_kind_display|lower }}<br>{{ item.reason }}</p></div>
+      {% include "hr/_decide.html" with back="home" %}
+    </div>
+    {% empty %}<h2>No leave to decide</h2><p>New requests will show up here.</p>{% endfor %}
+  </section>
+  <section class="block">
+    <h2>In today</h2>
+    <ul class="lines times">{% for item in present %}<li><span>{{ item.employee.name }}</span><b>{% if item.date != today %}{{ item.date|date:"j M" }}, {% endif %}{{ item.check_in|date:"H:i" }}{% if item.check_out %} to {{ item.check_out|date:"H:i" }}{% endif %}</b></li>{% empty %}<li>Nobody has checked in yet.</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if person %}
+  <section class="block dark">
+    <h2>Your leave</h2>
+    <p><b class="big">{{ balance.left }}</b> paid days left in {{ balance.year }}</p>
+    <a class="button plain" href="{% url 'leave' %}#ask">Ask for leave</a>
+  </section>
+  {% else %}
+  <section class="block dark"><h2>No employee record</h2><p>This login isn't linked to an active employee, so it can't check in or ask for leave.</p></section>
+  {% endif %}
+</div>
+{% endblock %}

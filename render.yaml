@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: hajri
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_demo --daily && gunicorn config.wsgi
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO
+        value: "1"
+      - key: DATABASE_URL
+        sync: false

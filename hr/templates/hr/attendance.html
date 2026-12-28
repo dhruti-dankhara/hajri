@@ -1,0 +1,13 @@
+{% extends "hr/base.html" %}
+{% load people %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="top"><h1>Attendance</h1>
+<form class="inline" action="{% url 'attendance-csv' %}">{% include "hr/_form.html" %}<button>Download for Excel</button></form></div>
+<section class="sheet"><div class="scroll"><table class="list">
+  <caption>The last 30 days</caption>
+  <thead><tr><th>Name</th><th>Date</th><th class="num">In</th><th class="num">Out</th><th class="num">Hours</th>{% if user.is_hr %}<th><span class="hide">Correct</span></th>{% endif %}</tr></thead>
+  <tbody>{% for item in records %}<tr><td><span class="who">{{ item.employee|avatar }}{{ item.employee.name }}</span></td><td>{{ item.date|date:"D, j M" }}</td><td class="num">{{ item.check_in|date:"H:i" }}</td><td class="num">{{ item.check_out|date:"H:i"|default:"Not yet" }}</td><td class="num">{{ item.hours|default:"" }}</td>{% if user.is_hr %}<td><a class="button plain small" href="{% url 'attendance-edit' item.pk %}" aria-label="Correct {{ item.employee.name }}, {{ item.date|date:'j F' }}">Correct</a></td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="6">Nobody has checked in during the last 30 days.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "hr/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="top"><h1>Settings</h1></div>
+<form class="sheet inline" method="post" action="{% url 'company-save' %}">{% csrf_token %}{% include "hr/_form.html" with form=company_form %}<button>Save</button></form>
+<h2>Custom fields</h2>
+<p>These appear on your company's employee form. Other companies don't see them.</p>
+<div class="halves">
+  <section class="block">
+    <h3>On the form now</h3>
+    <ul class="lines">
+      {% for field in fields %}<li><span><b>{{ field.name }}</b><br><small>{{ field.get_kind_display }}{% if field.choices %}: {{ field.choice_list|join:", " }}{% endif %}{% if field.required %}, required{% endif %}</small></span>
+        <form method="post" action="{% url 'field-delete' field.pk %}">{% csrf_token %}<button class="plain small" aria-label="Remove {{ field.name }}">Remove</button></form></li>
+      {% empty %}<li>No custom fields yet.</li>{% endfor %}
+    </ul>
+  </section>
+  <form class="sheet" method="post"><h3>Add a field</h3>{% csrf_token %}{% include "hr/_form.html" %}<button>Add field</button></form>
+</div>
+{% endblock %}

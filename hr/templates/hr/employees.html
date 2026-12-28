@@ -1,0 +1,13 @@
+{% extends "hr/base.html" %}
+{% load people %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="top"><h1>Employees</h1><a class="button" href="{% url 'employee-new' %}">Add employee</a></div>
+<section class="sheet"><div class="scroll"><table class="list">
+  <thead><tr><th>Name</th><th>Code</th><th>Joined</th><th class="num">Monthly salary</th><th>Status</th></tr></thead>
+  <tbody>{% for person in people %}<tr>
+    <td><a class="who" href="{% url 'employee-edit' person.pk %}">{{ person|avatar }}{{ person.name }}</a></td><td>{{ person.code }}</td><td>{{ person.joined|date:"j M Y" }}</td>
+    <td class="num">₹{{ person.salary|rupees }}</td><td><span class="tag {{ person.is_working|yesno:'approved,rejected' }}">{{ person.is_working|yesno:"Working,Left" }}</span></td></tr>
+  {% empty %}<tr><td colspan="5">No employees yet. Add the first one.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "hr/base.html" %}
+{% block title %}Correct attendance{% endblock %}
+{% block content %}
+<div class="top"><div><p>{{ record.date|date:"l, j F Y" }}</p><h1>{{ record.employee.name }}</h1></div></div>
+<form class="sheet" method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}">
+  <div class="grid">{% include "hr/_form.html" %}</div>
+  <button>Save times</button> <a class="button plain" href="{% url 'attendance' %}">Cancel</a>
+</form>
+<form class="sheet" method="post" action="{% url 'attendance-remove' record.pk %}">{% csrf_token %}
+  <h2>Checked in by mistake?</h2>
+  <p>Remove it, and the day counts as not checked in. It can then become leave.</p>
+  <p class="after"><button class="plain">Remove this check-in</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "hr/base.html" %}
+{% load people %}
+{% block title %}Leave{% endblock %}
+{% block content %}
+<div class="top"><h1>Leave</h1></div>
+<section class="sheet"><div class="scroll"><table class="list">
+  <thead><tr><th>Name</th><th>Days</th><th>Type</th><th>Reason</th><th>Status</th></tr></thead>
+  <tbody>{% for item in leaves %}<tr>
+    <td><span class="who">{{ item.employee|avatar }}{{ item.employee.name }}</span></td><td>{{ item.start|date:"j M" }}{% if item.days > 1 %} to {{ item.end|date:"j M Y" }} ({{ item.days }}){% else %} {{ item.end|date:"Y" }}{% endif %}</td><td>{{ item.get_kind_display }}</td><td>{{ item.reason }}</td>
+    <td><div class="acts">{% if item.pk in can_decide %}{% include "hr/_decide.html" %}{% else %}<span class="tag {{ item.status }}">{{ item.get_status_display }}</span>{% endif %}{% if item.status == "pending" and item.employee.user_id == user.pk %}<form method="post" action="{% url 'leave-withdraw' item.pk %}">{% csrf_token %}<button class="plain small" aria-label="Withdraw your leave request from {{ item.start|date:'j F' }}">Withdraw</button></form>{% endif %}</div></td></tr>
+  {% empty %}<tr><td colspan="5">No leave requests yet.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% if person %}
+<div class="split" id="ask">
+  <form class="block" method="post" action="#ask"><h2>Ask for leave</h2>{% csrf_token %}<div class="grid">{% include "hr/_form.html" %}</div><button>Send request</button></form>
+  <section class="block dark"><h2>Your leave</h2><p><b class="big">{{ balance.left }}</b> of {{ balance.allowed }} paid days left in {{ balance.year }}</p><p>Requests that are still pending count as used.</p></section>
+</div>
+{% endif %}
+{% endblock %}

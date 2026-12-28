@@ -1,0 +1,9 @@
+{% extends "hr/base.html" %}
+{% block title %}{{ person.name|default:"New employee" }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ person.name|default:"New employee" }}</h1></div>
+<form class="sheet" method="post">{% csrf_token %}
+  <div class="grid">{% include "hr/_form.html" %}</div>
+  <button>Save employee</button> <a class="button plain" href="{% url 'employees' %}">Cancel</a>
+</form>
+{% endblock %}

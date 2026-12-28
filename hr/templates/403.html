@@ -1,0 +1,5 @@
+{% extends "hr/base.html" %}
+{% block title %}You can't open this page{% endblock %}
+{% block content %}<h1>You can't open this page</h1>{% if user.is_authenticated and not user.company %}<p>Your login isn't linked to a company yet. Ask the person who gave it to you.</p>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
+{% else %}<p>Your role doesn't include it.</p><p><a href="/">Go to today</a></p>{% endif %}{% endblock %}

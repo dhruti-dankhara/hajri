@@ -1,0 +1,13 @@
+{% extends "hr/base.html" %}
+{% load people %}
+{% block title %}Payslips{% endblock %}
+{% block content %}
+<div class="top"><h1>Payslips</h1>
+{% if user.is_hr %}<form class="inline" method="post">{% csrf_token %}{% include "hr/_form.html" %}<button>Create payslips</button></form>{% endif %}</div>
+<section class="sheet"><div class="scroll"><table class="list">
+  <thead><tr><th>Name</th><th>Month</th><th class="num">Salary</th><th class="num">Paid days</th><th class="num">Net pay</th><th><span class="hide">Download</span></th></tr></thead>
+  <tbody>{% for slip in slips %}<tr><td><span class="who">{{ slip.employee|avatar }}{{ slip.employee.name }}</span></td><td>{{ slip.month|date:"F Y" }}</td><td class="num">₹{{ slip.salary|rupees }}</td><td class="num">{{ slip.paid_days }} of {{ slip.days_in_month }}</td><td class="num"><b>₹{{ slip.net|rupees }}</b></td><td><a class="button plain small" href="{% url 'payslip-pdf' slip.pk %}" aria-label="Download {{ slip.employee.name }}, {{ slip.month|date:'F Y' }}">Download PDF</a></td></tr>
+  {% empty %}<tr><td colspan="6">No payslips yet.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<p>Unpaid leave and days before joining or after leaving are not paid. Tax and PF are not included.</p>
+{% endblock %}
